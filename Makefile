@@ -3,7 +3,7 @@
 -include backend/.env
 export
 
-DATABASE_URL ?= postgresql+psycopg://glamtracker:glamtracker_dev@localhost:5432/glamtracker
+DATABASE_URL ?= postgresql+psycopg://glamtracker:glamtracker_dev@localhost:5433/glamtracker
 
 ## run: Ejecuta el servidor FastAPI en local
 run:

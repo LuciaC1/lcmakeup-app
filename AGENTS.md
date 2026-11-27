@@ -1,0 +1,80 @@
+# AGENTS.md
+
+Guía para asistentes de IA que trabajen en este repositorio. Leela completa antes de modificar código.
+
+## Proyecto
+
+lcmakeup-app: PWA mobile-first para gestionar maquillaje personal (inventario de productos, looks guardados y, en una fase posterior, un chatbot con IA). Monorepo con backend en Python y frontend en React.
+
+## Stack
+
+- Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, PostgreSQL, JWT, gestión de dependencias con `uv`.
+- Frontend: React + Vite + TypeScript, `vite-plugin-pwa`, `react-router`.
+- Infra: Docker Compose (PostgreSQL + backend), Makefile.
+
+## Estructura y capas (backend)
+
+Dependencias en una sola dirección: `api/routes` -> `services` -> `repositories` -> `models`.
+
+- `app/api/routes/`: solo HTTP (request/response, códigos de estado). Sin lógica de negocio ni acceso directo a la sesión de base de datos.
+- `app/services/`: lógica de negocio.
+- `app/repositories/`: único lugar que consulta la base de datos.
+- `app/models/`: modelos SQLAlchemy. `app/schemas/`: esquemas Pydantic.
+- `app/core/`: configuración, seguridad, excepciones.
+
+No cambies esta arquitectura ni muevas archivos entre capas sin preguntar.
+
+## Comandos
+
+- Levantar todo: `make dev` (o `docker compose up -d --build`)
+- Tests: `make test` (equivale a `uv run pytest` dentro del backend)
+- Lint y formato: `make lint` (`uv run ruff check .` y `uv run ruff format --check .`)
+- Migraciones: `make migrate-up` / `make migrate-down`
+- Frontend: `npm run dev` dentro de `frontend/`
+
+Antes de dar una tarea por terminada, tienen que pasar los tests y `ruff`. Si algo falla, decímelo en lugar de ocultarlo o desactivar la regla.
+
+## Reglas de base de datos
+
+- NUNCA edites una migración ya existente (por ejemplo `0001_init_schema.py`). Todo cambio de esquema va en una migración nueva generada con Alembic.
+- Los ids son UUID. Las foreign keys hacia `users` llevan `ON DELETE CASCADE`.
+- No uses SQL crudo si SQLAlchemy lo resuelve.
+
+## Seguridad
+
+- Cada recurso pertenece a un usuario. Todo acceso a productos y looks se filtra por el usuario autenticado. Si el recurso es de otra persona, respondé 404 (no 403).
+- Nunca devuelvas `password_hash` en una respuesta.
+- No hardcodees secretos. No leas, modifiques ni muestres `.env`; si hace falta una variable nueva, agregala a `.env.example`.
+- Archivos subidos: solo jpeg/png/webp, máximo 5 MB, nombre generado con uuid, nunca el original.
+
+## Convenciones de código
+
+- Código (variables, funciones, clases) en inglés; comentarios, README y mensajes de commit en español.
+- Type hints en todo el backend; TypeScript estricto en el frontend.
+- Errores con excepciones propias traducidas a respuestas HTTP. Sin `except:` vacíos.
+- Los tipos de `frontend/src/types/models.ts` deben reflejar los esquemas del backend. Si cambiás uno, actualizá el otro.
+
+## Tests
+
+- Todo endpoint nuevo lleva tests, incluyendo el caso de acceso a recursos de otro usuario.
+- Los tests usan una base de datos aislada; nunca la de desarrollo.
+
+## Preguntame antes de
+
+- Agregar o cambiar dependencias (backend o frontend).
+- Modificar `docker-compose.yml`, `Dockerfile`, `Makefile` o la configuración de `ruff`, `pytest` o Vite.
+- Cambiar la estructura de carpetas o renombrar archivos.
+- Borrar archivos o tests.
+
+## Nunca
+
+- Tocar `.env`, volúmenes de Docker ni datos de la base de desarrollo.
+- Ejecutar comandos destructivos (`docker compose down -v`, `git reset --hard`, `git push --force`, borrar tablas).
+- Hacer commits o push por tu cuenta.
+- Implementar cosas fuera de lo pedido (por ejemplo el chatbot o el perfil de belleza antes de que lo pida).
+
+## Forma de trabajo
+
+- Hacé el cambio mínimo que resuelve la tarea; no refactorices código que no tiene que ver.
+- Si algo del pedido es ambiguo o choca con estas reglas, preguntá antes de avanzar.
+- Al terminar, resumí qué archivos tocaste y cómo verificar el resultado.
