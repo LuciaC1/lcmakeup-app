@@ -5,7 +5,6 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-
 PRODUCT_PAYLOAD = {
     "name": "Base Mate",
     "brand": "Maybelline",
@@ -49,9 +48,7 @@ def test_list_products(client: TestClient, auth_headers: dict[str, str]) -> None
     assert len(response.json()) == 2
 
 
-def test_list_products_filter_by_category(
-    client: TestClient, auth_headers: dict[str, str]
-) -> None:
+def test_list_products_filter_by_category(client: TestClient, auth_headers: dict[str, str]) -> None:
     """El filtro por category funciona correctamente."""
     _create_product(client, auth_headers)
     _create_product(client, auth_headers, name="Labial Rojo", category="labial")
@@ -63,9 +60,7 @@ def test_list_products_filter_by_category(
     assert products[0]["category"] == "labial"
 
 
-def test_list_products_filter_by_status(
-    client: TestClient, auth_headers: dict[str, str]
-) -> None:
+def test_list_products_filter_by_status(client: TestClient, auth_headers: dict[str, str]) -> None:
     """El filtro por status funciona correctamente."""
     _create_product(client, auth_headers)
     _create_product(client, auth_headers, name="En Uso", status="en_uso", opened_at="2026-01-01")
@@ -191,9 +186,7 @@ def test_user_b_list_does_not_include_user_a(
 # ── Cálculo de expires_at ──────────────────────────────────────
 
 
-def test_expires_at_calculated_on_create(
-    client: TestClient, auth_headers: dict[str, str]
-) -> None:
+def test_expires_at_calculated_on_create(client: TestClient, auth_headers: dict[str, str]) -> None:
     """expires_at se calcula como opened_at + pao_months al crear."""
     data = _create_product(
         client,
@@ -217,9 +210,7 @@ def test_expires_at_null_when_missing_pao_months(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
     """expires_at es null si falta pao_months."""
-    data = _create_product(
-        client, auth_headers, opened_at="2026-01-01", status="en_uso"
-    )
+    data = _create_product(client, auth_headers, opened_at="2026-01-01", status="en_uso")
     assert data["expires_at"] is None
 
 
