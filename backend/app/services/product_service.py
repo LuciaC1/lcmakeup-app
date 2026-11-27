@@ -23,9 +23,7 @@ def _validate_status_vs_opened(
 ) -> None:
     """Valida que un producto abierto no tenga estado sin_abrir."""
     if opened_at is not None and status == ProductStatus.SIN_ABRIR:
-        raise ValidationError(
-            "Un producto con fecha de apertura no puede tener estado 'sin_abrir'"
-        )
+        raise ValidationError("Un producto con fecha de apertura no puede tener estado 'sin_abrir'")
 
 
 class ProductService:
@@ -120,9 +118,7 @@ class ProductService:
         self.product_repository.delete(product)
         return photo_url
 
-    def set_photo(
-        self, product_id: UUID, user_id: UUID, photo_url: str
-    ) -> ProductResponse:
+    def set_photo(self, product_id: UUID, user_id: UUID, photo_url: str) -> ProductResponse:
         """Actualiza la URL de la foto de un producto."""
         product = self._get_owned_product(product_id, user_id)
         product.photo_url = photo_url

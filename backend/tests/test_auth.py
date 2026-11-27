@@ -72,7 +72,8 @@ def test_login_wrong_password_returns_401(client: TestClient) -> None:
     )
     assert response.status_code == 401
     # El mensaje no debe revelar si el email existe
-    assert "email" not in response.json()["detail"].lower() or "contraseña" in response.json()["detail"].lower()
+    detail = response.json()["detail"].lower()
+    assert "email" not in detail or "contraseña" in detail
 
 
 def test_login_nonexistent_email_returns_401(client: TestClient) -> None:

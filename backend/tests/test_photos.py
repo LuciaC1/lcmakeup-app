@@ -4,7 +4,6 @@ import io
 
 from fastapi.testclient import TestClient
 
-
 PRODUCT_PAYLOAD = {
     "name": "Labial Rojo",
     "brand": "MAC",
@@ -38,9 +37,7 @@ def test_upload_photo_success(client: TestClient, auth_headers: dict[str, str]) 
     assert data["photo_url"].startswith("/uploads/")
 
 
-def test_upload_photo_replaces_previous(
-    client: TestClient, auth_headers: dict[str, str]
-) -> None:
+def test_upload_photo_replaces_previous(client: TestClient, auth_headers: dict[str, str]) -> None:
     """Subir una nueva foto reemplaza la anterior."""
     product = _create_product(client, auth_headers)
 
@@ -80,9 +77,7 @@ def test_upload_invalid_mime_type_returns_415(
     assert response.status_code == 415
 
 
-def test_upload_too_large_returns_413(
-    client: TestClient, auth_headers: dict[str, str]
-) -> None:
+def test_upload_too_large_returns_413(client: TestClient, auth_headers: dict[str, str]) -> None:
     """Archivo mayor a 5 MB devuelve 413."""
     product = _create_product(client, auth_headers)
 
