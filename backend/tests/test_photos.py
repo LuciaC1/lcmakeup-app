@@ -1,0 +1,126 @@
+"""Tests de subida de fotos de productos."""
+
+import io
+
+from fastapi.testclient import TestClient
+
+
+PRODUCT_PAYLOAD = {
+    "name": "Labial Rojo",
+    "brand": "MAC",
+    "category": "labial",
+    "status": "sin_abrir",
+}
+
+
+def _create_product(client: TestClient, headers: dict[str, str]) -> dict:
+    """Helper: crea un producto de prueba."""
+    response = client.post("/api/v1/products", json=PRODUCT_PAYLOAD, headers=headers)
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_upload_photo_success(client: TestClient, auth_headers: dict[str, str]) -> None:
+    """Subir una imagen JPEG válida actualiza photo_url."""
+    product = _create_product(client, auth_headers)
+
+    # Crear un archivo JPEG de prueba (mínimo válido)
+    fake_image = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("test.jpg", fake_image, "image/jpeg")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["photo_url"] is not None
+    assert data["photo_url"].startswith("/uploads/")
+
+
+def test_upload_photo_replaces_previous(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """Subir una nueva foto reemplaza la anterior."""
+    product = _create_product(client, auth_headers)
+
+    # Primera subida
+    fake_image_1 = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+    resp1 = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("photo1.jpg", fake_image_1, "image/jpeg")},
+        headers=auth_headers,
+    )
+    url_1 = resp1.json()["photo_url"]
+
+    # Segunda subida
+    fake_image_2 = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 200)
+    resp2 = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("photo2.jpg", fake_image_2, "image/jpeg")},
+        headers=auth_headers,
+    )
+    url_2 = resp2.json()["photo_url"]
+
+    assert url_1 != url_2  # nombre UUID diferente
+
+
+def test_upload_invalid_mime_type_returns_415(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """Tipo MIME no soportado devuelve 415."""
+    product = _create_product(client, auth_headers)
+
+    fake_pdf = io.BytesIO(b"%PDF-1.4" + b"\x00" * 100)
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("doc.pdf", fake_pdf, "application/pdf")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 415
+
+
+def test_upload_too_large_returns_413(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """Archivo mayor a 5 MB devuelve 413."""
+    product = _create_product(client, auth_headers)
+
+    # Crear archivo de ~6 MB
+    large_content = b"\xff\xd8\xff\xe0" + b"\x00" * (6 * 1024 * 1024)
+    large_file = io.BytesIO(large_content)
+
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("big.jpg", large_file, "image/jpeg")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 413
+
+
+def test_upload_png_success(client: TestClient, auth_headers: dict[str, str]) -> None:
+    """Subir una imagen PNG es aceptado."""
+    product = _create_product(client, auth_headers)
+
+    fake_png = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("test.png", fake_png, "image/png")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["photo_url"].endswith(".png")
+
+
+def test_upload_webp_success(client: TestClient, auth_headers: dict[str, str]) -> None:
+    """Subir una imagen WebP es aceptado."""
+    product = _create_product(client, auth_headers)
+
+    fake_webp = io.BytesIO(b"RIFF" + b"\x00" * 100)
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("test.webp", fake_webp, "image/webp")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["photo_url"].endswith(".webp")

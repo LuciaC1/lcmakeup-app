@@ -1,9 +1,13 @@
+from uuid import UUID
+
+import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.exceptions import NotImplementedFeatureError, UnauthorizedError
+from app.core.exceptions import UnauthorizedError
+from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models.user import User
 from app.repositories.look_product_repository import LookProductRepository
@@ -73,10 +77,20 @@ def get_storage_service() -> StorageService:
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),  # noqa: B008
-    _auth_service: AuthService = Depends(get_auth_service),  # noqa: B008
+    auth_service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> User:
     """Resuelve el usuario autenticado a partir del header Authorization Bearer."""
     if credentials is None or not credentials.credentials:
         raise UnauthorizedError("Token de autenticación requerido")
-    # TODO: Decodificar JWT con security.decode_access_token y buscar usuario por ID.
-    raise NotImplementedFeatureError("get_current_user no implementado todavía")
+    try:
+        payload = decode_access_token(credentials.credentials)
+    except jwt.ExpiredSignatureError:
+        raise UnauthorizedError("Token expirado") from None
+    except jwt.InvalidTokenError:
+        raise UnauthorizedError("Token inválido") from None
+
+    user_id_str = payload.get("sub")
+    if not user_id_str:
+        raise UnauthorizedError("Token inválido")
+
+    return auth_service.get_user_by_id(UUID(user_id_str))

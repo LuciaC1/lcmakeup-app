@@ -6,6 +6,7 @@ from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text, Uuid, 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.enums import ProductStatus
 
 if TYPE_CHECKING:
     from app.models.look_product import LookProduct
@@ -33,7 +34,11 @@ class Product(Base):
     opened_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     pao_months: Mapped[int | None] = mapped_column(Integer, nullable=True)
     expires_at: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
-    status: Mapped[str] = mapped_column(String(50), nullable=False, default="active")
+    status: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+        default=ProductStatus.SIN_ABRIR.value,
+    )
     photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

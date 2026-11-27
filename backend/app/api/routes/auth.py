@@ -14,7 +14,6 @@ def register(
     auth_service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> UserResponse:
     """Registra una nueva cuenta de usuario."""
-    # TODO: Completar lógica de registro en AuthService.
     return auth_service.register(payload)
 
 
@@ -24,7 +23,6 @@ def login(
     auth_service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> TokenResponse:
     """Inicia sesión y devuelve un token JWT."""
-    # TODO: Completar lógica de login en AuthService.
     return auth_service.login(payload)
 
 
@@ -34,5 +32,4 @@ def get_me(
     auth_service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> UserResponse:
     """Devuelve el perfil del usuario autenticado."""
-    # TODO: Completar lectura de perfil en AuthService.
     return auth_service.get_profile(current_user)
