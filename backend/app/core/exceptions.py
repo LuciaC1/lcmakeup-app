@@ -44,12 +44,26 @@ class ForbiddenError(AppError):
 class ValidationError(AppError):
     """Error de validación de reglas de negocio."""
 
-    status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
     error_code = "validation_error"
 
 
+class PayloadTooLargeError(AppError):
+    """El archivo excede el tamaño máximo permitido."""
+
+    status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+    error_code = "payload_too_large"
+
+
+class UnsupportedMediaTypeError(AppError):
+    """Tipo de archivo no soportado."""
+
+    status_code = status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+    error_code = "unsupported_media_type"
+
+
 class NotImplementedFeatureError(AppError):
-    """Endpoint o caso de uso aún no implementado (esqueleto inicial)."""
+    """Funcionalidad aún no implementada."""
 
     status_code = status.HTTP_501_NOT_IMPLEMENTED
     error_code = "not_implemented"

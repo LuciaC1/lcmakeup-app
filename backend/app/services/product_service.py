@@ -1,8 +1,31 @@
+from datetime import date
 from uuid import UUID
 
-from app.core.exceptions import NotImplementedFeatureError
+from dateutil.relativedelta import relativedelta
+
+from app.core.exceptions import NotFoundError, ValidationError
+from app.models.enums import ProductStatus
+from app.models.product import Product
 from app.repositories.product_repository import ProductRepository
 from app.schemas.product import ProductCreate, ProductResponse, ProductUpdate
+
+
+def _calculate_expires_at(opened_at: date | None, pao_months: int | None) -> date | None:
+    """Calcula la fecha de vencimiento estimada como opened_at + pao_months meses."""
+    if opened_at is not None and pao_months is not None:
+        return opened_at + relativedelta(months=pao_months)
+    return None
+
+
+def _validate_status_vs_opened(
+    opened_at: date | None,
+    status: str | None,
+) -> None:
+    """Valida que un producto abierto no tenga estado sin_abrir."""
+    if opened_at is not None and status == ProductStatus.SIN_ABRIR:
+        raise ValidationError(
+            "Un producto con fecha de apertura no puede tener estado 'sin_abrir'"
+        )
 
 
 class ProductService:
@@ -11,20 +34,59 @@ class ProductService:
     def __init__(self, product_repository: ProductRepository) -> None:
         self.product_repository = product_repository
 
-    def list_products(self, user_id: UUID) -> list[ProductResponse]:
-        """Lista los productos del usuario autenticado."""
-        # TODO: Obtener productos del repositorio y transformarlos a ProductResponse.
-        raise NotImplementedFeatureError("ProductService.list_products no implementado todavía")
+    def _get_owned_product(self, product_id: UUID, user_id: UUID) -> Product:
+        """Busca un producto verificando pertenencia; lanza 404 si no es del usuario."""
+        product = self.product_repository.get_by_id(product_id, user_id)
+        if not product:
+            raise NotFoundError("Producto no encontrado")
+        return product
+
+    def list_products(
+        self,
+        user_id: UUID,
+        *,
+        category: str | None = None,
+        status: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[ProductResponse]:
+        """Lista los productos del usuario con filtros opcionales y paginación."""
+        products = self.product_repository.list_by_user(
+            user_id, category=category, status=status, limit=limit, offset=offset
+        )
+        return [ProductResponse.model_validate(p) for p in products]
+
+    def list_expiring(self, user_id: UUID, *, days: int = 30) -> list[ProductResponse]:
+        """Lista productos próximos a vencer dentro de los próximos N días."""
+        products = self.product_repository.list_expiring(user_id, days=days)
+        return [ProductResponse.model_validate(p) for p in products]
 
     def get_product(self, product_id: UUID, user_id: UUID) -> ProductResponse:
         """Obtiene el detalle de un producto del usuario."""
-        # TODO: Buscar producto y lanzar NotFoundError si no pertenece al usuario.
-        raise NotImplementedFeatureError("ProductService.get_product no implementado todavía")
+        product = self._get_owned_product(product_id, user_id)
+        return ProductResponse.model_validate(product)
 
     def create_product(self, user_id: UUID, payload: ProductCreate) -> ProductResponse:
-        """Crea un producto y calcula vencimiento estimado si corresponde (PAO)."""
-        # TODO: Calcular expires_at a partir de opened_at + pao_months y guardar.
-        raise NotImplementedFeatureError("ProductService.create_product no implementado todavía")
+        """Crea un producto, calcula expires_at y valida reglas de negocio."""
+        _validate_status_vs_opened(payload.opened_at, payload.status)
+        expires_at = _calculate_expires_at(payload.opened_at, payload.pao_months)
+
+        product = Product(
+            user_id=user_id,
+            name=payload.name,
+            brand=payload.brand,
+            category=payload.category.value,
+            shade=payload.shade,
+            finish=payload.finish,
+            purchased_at=payload.purchased_at,
+            opened_at=payload.opened_at,
+            pao_months=payload.pao_months,
+            expires_at=expires_at,
+            status=payload.status.value,
+            notes=payload.notes,
+        )
+        product = self.product_repository.create(product)
+        return ProductResponse.model_validate(product)
 
     def update_product(
         self,
@@ -32,11 +94,37 @@ class ProductService:
         user_id: UUID,
         payload: ProductUpdate,
     ) -> ProductResponse:
-        """Actualiza parcialmente un producto existente."""
-        # TODO: Validar existencia, aplicar cambios y recalcular vencimiento si aplica.
-        raise NotImplementedFeatureError("ProductService.update_product no implementado todavía")
+        """Actualiza parcialmente un producto y recalcula expires_at."""
+        product = self._get_owned_product(product_id, user_id)
+        update_data = payload.model_dump(exclude_unset=True)
 
-    def delete_product(self, product_id: UUID, user_id: UUID) -> None:
-        """Elimina un producto del inventario."""
-        # TODO: Verificar propiedad y eliminar mediante el repositorio.
-        raise NotImplementedFeatureError("ProductService.delete_product no implementado todavía")
+        for field, value in update_data.items():
+            if field in ("category", "status") and value is not None:
+                setattr(product, field, value.value if hasattr(value, "value") else value)
+            else:
+                setattr(product, field, value)
+
+        # Recalcular vencimiento con los valores finales
+        product.expires_at = _calculate_expires_at(product.opened_at, product.pao_months)
+
+        # Validar coherencia status ↔ opened_at
+        _validate_status_vs_opened(product.opened_at, product.status)
+
+        product = self.product_repository.update(product)
+        return ProductResponse.model_validate(product)
+
+    def delete_product(self, product_id: UUID, user_id: UUID) -> str | None:
+        """Elimina un producto y devuelve la photo_url para borrado en disco."""
+        product = self._get_owned_product(product_id, user_id)
+        photo_url = product.photo_url
+        self.product_repository.delete(product)
+        return photo_url
+
+    def set_photo(
+        self, product_id: UUID, user_id: UUID, photo_url: str
+    ) -> ProductResponse:
+        """Actualiza la URL de la foto de un producto."""
+        product = self._get_owned_product(product_id, user_id)
+        product.photo_url = photo_url
+        product = self.product_repository.update(product)
+        return ProductResponse.model_validate(product)
