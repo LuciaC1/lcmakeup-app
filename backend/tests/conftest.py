@@ -10,11 +10,14 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.api.deps import get_storage_service
-from app.db.base import Base
-from app.db.session import get_db
-from app.main import create_app
-from app.services.storage_service import LocalStorageService, StorageService
+# Garantizar JWT_SECRET_KEY de prueba antes de cargar Settings en app.*
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-with-at-least-32-bytes!")
+
+from app.api.deps import get_storage_service  # noqa: E402
+from app.db.base import Base  # noqa: E402
+from app.db.session import get_db  # noqa: E402
+from app.main import create_app  # noqa: E402
+from app.services.storage_service import LocalStorageService, StorageService  # noqa: E402
 
 # URL de la base de datos de pruebas aislada (SQLite en memoria por defecto)
 TEST_DATABASE_URL = os.environ.get(

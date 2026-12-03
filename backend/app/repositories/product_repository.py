@@ -1,7 +1,10 @@
 from datetime import date, timedelta
+from typing import Any
 from uuid import UUID
 
+from sqlalchemy import delete as sa_delete
 from sqlalchemy import select
+from sqlalchemy import update as sa_update
 from sqlalchemy.orm import Session
 
 from app.models.product import Product
@@ -57,13 +60,32 @@ class ProductRepository:
         self.db.refresh(product)
         return product
 
-    def update(self, product: Product) -> Product:
-        """Persiste los cambios de un producto existente."""
-        self.db.commit()
-        self.db.refresh(product)
-        return product
+    def update(
+        self,
+        product_id: UUID,
+        user_id: UUID,
+        values: dict[str, Any],
+    ) -> Product | None:
+        """Actualiza un producto filtrando explícitamente por id y user_id."""
+        if not values:
+            return self.get_by_id(product_id, user_id)
 
-    def delete(self, product: Product) -> None:
-        """Elimina un producto del inventario."""
-        self.db.delete(product)
+        stmt = (
+            sa_update(Product)
+            .where(Product.id == product_id, Product.user_id == user_id)
+            .values(**values)
+        )
+        result = self.db.execute(stmt)
         self.db.commit()
+        if not result.rowcount:
+            return None
+        # Expirar caché de la sesión para devolver el registro actualizado
+        self.db.expire_all()
+        return self.get_by_id(product_id, user_id)
+
+    def delete(self, product_id: UUID, user_id: UUID) -> bool:
+        """Elimina un producto filtrando explícitamente por id y user_id."""
+        stmt = sa_delete(Product).where(Product.id == product_id, Product.user_id == user_id)
+        result = self.db.execute(stmt)
+        self.db.commit()
+        return bool(result.rowcount)
