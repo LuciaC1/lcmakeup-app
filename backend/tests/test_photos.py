@@ -1,6 +1,7 @@
 """Tests de subida de fotos de productos."""
 
 import io
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -19,26 +20,39 @@ def _create_product(client: TestClient, headers: dict[str, str]) -> dict:
     return response.json()
 
 
-def test_upload_photo_success(client: TestClient, auth_headers: dict[str, str]) -> None:
-    """Subir una imagen JPEG válida actualiza photo_url."""
+def _disk_path(upload_dir: Path, photo_url: str) -> Path:
+    """Resuelve la ruta en disco dentro de upload_dir a partir de photo_url."""
+    return upload_dir / photo_url.removeprefix("/uploads/")
+
+
+def test_upload_photo_success(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    upload_dir: Path,
+) -> None:
+    """Subir una imagen JPEG válida actualiza photo_url y guarda el archivo con nombre UUID."""
     product = _create_product(client, auth_headers)
 
-    # Crear un archivo JPEG de prueba (mínimo válido)
     fake_image = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
-
     response = client.post(
         f"/api/v1/products/{product['id']}/photo",
-        files={"file": ("test.jpg", fake_image, "image/jpeg")},
+        files={"file": ("mi_foto_original.jpg", fake_image, "image/jpeg")},
         headers=auth_headers,
     )
     assert response.status_code == 200
     data = response.json()
     assert data["photo_url"] is not None
     assert data["photo_url"].startswith("/uploads/")
+    assert "mi_foto_original" not in data["photo_url"]
+    assert _disk_path(upload_dir, data["photo_url"]).is_file()
 
 
-def test_upload_photo_replaces_previous(client: TestClient, auth_headers: dict[str, str]) -> None:
-    """Subir una nueva foto reemplaza la anterior."""
+def test_upload_photo_replaces_previous(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    upload_dir: Path,
+) -> None:
+    """Subir una nueva foto reemplaza la anterior y la borra del disco."""
     product = _create_product(client, auth_headers)
 
     # Primera subida
@@ -49,6 +63,7 @@ def test_upload_photo_replaces_previous(client: TestClient, auth_headers: dict[s
         headers=auth_headers,
     )
     url_1 = resp1.json()["photo_url"]
+    assert _disk_path(upload_dir, url_1).is_file()
 
     # Segunda subida
     fake_image_2 = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 200)
@@ -59,7 +74,48 @@ def test_upload_photo_replaces_previous(client: TestClient, auth_headers: dict[s
     )
     url_2 = resp2.json()["photo_url"]
 
-    assert url_1 != url_2  # nombre UUID diferente
+    assert url_1 != url_2
+    assert not _disk_path(upload_dir, url_1).exists()
+    assert _disk_path(upload_dir, url_2).is_file()
+
+
+def test_delete_product_removes_photo_from_disk(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    upload_dir: Path,
+) -> None:
+    """Eliminar un producto con foto también borra su archivo del disco."""
+    product = _create_product(client, auth_headers)
+
+    fake_image = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+    resp = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("photo.jpg", fake_image, "image/jpeg")},
+        headers=auth_headers,
+    )
+    photo_path = _disk_path(upload_dir, resp.json()["photo_url"])
+    assert photo_path.is_file()
+
+    delete_resp = client.delete(f"/api/v1/products/{product['id']}", headers=auth_headers)
+    assert delete_resp.status_code == 204
+    assert not photo_path.exists()
+
+
+def test_user_b_cannot_upload_photo_to_user_a_product(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    auth_headers_b: dict[str, str],
+) -> None:
+    """El usuario B no puede subir una foto a un producto del usuario A."""
+    product = _create_product(client, auth_headers)
+
+    fake_image = io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("photo.jpg", fake_image, "image/jpeg")},
+        headers=auth_headers_b,
+    )
+    assert response.status_code == 404
 
 
 def test_upload_invalid_mime_type_returns_415(

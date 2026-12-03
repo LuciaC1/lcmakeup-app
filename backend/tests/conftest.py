@@ -2,26 +2,33 @@
 
 import os
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
+from app.api.deps import get_storage_service
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import create_app
+from app.services.storage_service import LocalStorageService, StorageService
 
-# URL de la base de datos de pruebas aislada (SQLite en memoria)
+# URL de la base de datos de pruebas aislada (SQLite en memoria por defecto)
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "sqlite:///./test.db",
+    "sqlite:///:memory:",
 )
 
-engine = create_engine(
-    TEST_DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in TEST_DATABASE_URL else {},
-)
+_engine_kwargs: dict[str, object] = {}
+if "sqlite" in TEST_DATABASE_URL:
+    _engine_kwargs["connect_args"] = {"check_same_thread": False}
+    if ":memory:" in TEST_DATABASE_URL:
+        _engine_kwargs["poolclass"] = StaticPool
+
+engine = create_engine(TEST_DATABASE_URL, **_engine_kwargs)
 
 TestSessionLocal = sessionmaker(
     bind=engine,
@@ -41,7 +48,7 @@ def _setup_db() -> Generator[None, None, None]:
 
 @pytest.fixture
 def db_session() -> Generator[Session, None, None]:
-    """Sesión de base de datos aislada con rollback por test."""
+    """Sesión de base de datos aislada por test."""
     session = TestSessionLocal()
     try:
         yield session
@@ -59,10 +66,24 @@ def _override_get_db() -> Generator[Session, None, None]:
 
 
 @pytest.fixture
-def client() -> Generator[TestClient, None, None]:
-    """Cliente HTTP de pruebas con la DB de tests inyectada."""
+def upload_dir(tmp_path: Path) -> Path:
+    """Directorio temporal para aislar archivos subidos durante los tests."""
+    target = tmp_path / "uploads"
+    target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+@pytest.fixture
+def client(upload_dir: Path) -> Generator[TestClient, None, None]:
+    """Cliente HTTP de pruebas con DB y almacenamiento de uploads aislados."""
     application = create_app()
     application.dependency_overrides[get_db] = _override_get_db
+
+    def _override_storage() -> StorageService:
+        return LocalStorageService(upload_dir=str(upload_dir), max_upload_size_mb=5)
+
+    application.dependency_overrides[get_storage_service] = _override_storage
+
     with TestClient(application) as test_client:
         yield test_client
 

@@ -65,7 +65,11 @@ class LocalStorageService:
         if not file_url:
             return
         # /uploads/products/xxx.jpg -> products/xxx.jpg
-        relative = file_url.removeprefix("/uploads/")
-        filepath = Path(self.upload_dir) / relative
+        relative = file_url.removeprefix("/uploads/").lstrip("/")
+        base_dir = Path(self.upload_dir).resolve()
+        filepath = (base_dir / relative).resolve()
+        # Evita borrar archivos fuera de upload_dir (path traversal)
+        if not filepath.is_relative_to(base_dir):
+            return
         if filepath.is_file():
             filepath.unlink(missing_ok=True)
