@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Configuración de la aplicación cargada desde variables de entorno."""
 
-    app_name: str = "Glam Tracker API"
+    app_name: str = "Lux API"
     app_env: str = "development"
     database_url: str = (
         "postgresql+psycopg://glamtracker:glamtracker_dev@localhost:5433/glamtracker"

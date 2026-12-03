@@ -1,4 +1,4 @@
-# Glam Tracker (provisorio)
+# Lux
 
 PWA mobile-first para gestionar inventario de maquillaje personal, looks guardados y, en una etapa futura, un chatbot con IA.
 

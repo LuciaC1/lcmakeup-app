@@ -1,1 +1,1 @@
-"""Capa de servicios con la lógica de negocio de Glam Tracker."""
+"""Capa de servicios con la lógica de negocio de Lux."""

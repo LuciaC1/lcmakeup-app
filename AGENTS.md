@@ -4,7 +4,7 @@ Guía para asistentes de IA que trabajen en este repositorio. Leela completa ant
 
 ## Proyecto
 
-lcmakeup-app: PWA mobile-first para gestionar maquillaje personal (inventario de productos, looks guardados y, en una fase posterior, un chatbot con IA). Monorepo con backend en Python y frontend en React.
+Lux (repo `lcmakeup-app`): PWA mobile-first para gestionar maquillaje personal (inventario de productos, looks guardados y, en una fase posterior, un chatbot con IA). Monorepo con backend en Python y frontend en React.
 
 ## Stack
 

@@ -1,1 +1,1 @@
-"""Paquete principal del backend de Glam Tracker."""
+"""Paquete principal del backend de Lux."""

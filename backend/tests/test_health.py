@@ -8,7 +8,7 @@ def test_health_check_returns_ok(client: TestClient) -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
-    assert payload["service"] == "Glam Tracker API"
+    assert payload["service"] == "Lux API"
 
 
 def test_protected_route_without_token_returns_401(client: TestClient) -> None:

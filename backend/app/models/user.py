@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class User(Base):
-    """Modelo de usuario registrado en Glam Tracker."""
+    """Modelo de usuario registrado en Lux."""
 
     __tablename__ = "users"
 
