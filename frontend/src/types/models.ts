@@ -1,4 +1,26 @@
-// Tipos que reflejan los esquemas Pydantic del backend
+// Tipos y constantes que reflejan los esquemas Pydantic y enums del backend
+
+export const PRODUCT_CATEGORIES = [
+  "base",
+  "corrector",
+  "rubor",
+  "bronceador",
+  "iluminador",
+  "sombra",
+  "delineador",
+  "mascara",
+  "cejas",
+  "labial",
+  "skincare",
+  "brochas",
+  "otro",
+] as const;
+
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+
+export const PRODUCT_STATUSES = ["sin_abrir", "en_uso", "terminado"] as const;
+
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
 export interface HealthResponse {
   status: string;
@@ -31,14 +53,14 @@ export interface Product {
   user_id: string;
   name: string;
   brand: string;
-  category: string;
+  category: ProductCategory;
   shade: string | null;
   finish: string | null;
   purchased_at: string | null;
   opened_at: string | null;
   pao_months: number | null;
   expires_at: string | null;
-  status: string;
+  status: ProductStatus;
   photo_url: string | null;
   notes: string | null;
   created_at: string;
@@ -47,16 +69,34 @@ export interface Product {
 export interface ProductCreate {
   name: string;
   brand: string;
-  category: string;
+  category: ProductCategory;
   shade?: string | null;
   finish?: string | null;
   purchased_at?: string | null;
   opened_at?: string | null;
   pao_months?: number | null;
-  expires_at?: string | null;
-  status?: string;
-  photo_url?: string | null;
+  status?: ProductStatus;
   notes?: string | null;
+}
+
+export interface ProductUpdate {
+  name?: string;
+  brand?: string;
+  category?: ProductCategory;
+  shade?: string | null;
+  finish?: string | null;
+  purchased_at?: string | null;
+  opened_at?: string | null;
+  pao_months?: number | null;
+  status?: ProductStatus;
+  notes?: string | null;
+}
+
+export interface ProductFilters {
+  category?: ProductCategory;
+  status?: ProductStatus;
+  limit?: number;
+  offset?: number;
 }
 
 export interface Look {
