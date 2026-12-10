@@ -24,15 +24,22 @@ Dependencias en una sola dirección: `api/routes` -> `services` -> `repositories
 
 No cambies esta arquitectura ni muevas archivos entre capas sin preguntar.
 
+## Frontend y diseño
+
+- Sistema visual **Cristal Plateado** en CSS puro (`frontend/src/index.css` con tokens `--lux-*` y fuentes `Cormorant Garamond` + `Jost`). No instales Tailwind ni librerías de UI sin preguntar.
+- Assets de Figma: guardalos siempre en local dentro de `frontend/public/`; nunca dejes URLs temporales de Figma en el código.
+- Rutas relativas: usá siempre `/api/...`, `/health` y `/uploads/...` aprovechando el proxy de `frontend/vite.config.ts` (nunca hardcodees `http://localhost:8000`).
+- Alcance MVP: la barra inferior (`BottomNav`) tiene 2 pestañas (`Mi Neceser` y `Perfil`); `Looks` y el modelo de ML/IA quedan para etapas posteriores.
+
 ## Comandos
 
 - Levantar todo: `make dev` (o `docker compose up -d --build`)
 - Tests: `make test` (equivale a `uv run pytest` dentro del backend)
 - Lint y formato: `make lint` (`uv run ruff check .` y `uv run ruff format --check .`)
 - Migraciones: `make migrate-up` / `make migrate-down`
-- Frontend: `npm run dev` dentro de `frontend/`
+- Frontend: `npm run dev` dentro de `frontend/` (o `npx vite --host` para probar en el celular por Wi-Fi)
 
-Antes de dar una tarea por terminada, tienen que pasar los tests y `ruff`. Si algo falla, decímelo en lugar de ocultarlo o desactivar la regla.
+Antes de dar una tarea por terminada, tienen que pasar los tests y `ruff` en el backend, y si tocaste el frontend también `npm run lint` (`tsc -b --noEmit`) y `npm run build`. Si algo falla, decímelo en lugar de ocultarlo o desactivar la regla.
 
 ## Reglas de base de datos
 
