@@ -49,10 +49,22 @@ body {
   width: 100%;
   max-width: 480px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   background-color: #ffffff;
   border-top: 1px solid #f2e2e7;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  color: #6b5860;
+  font-size: 0.95rem;
 }
 
 .bottom-nav__link {

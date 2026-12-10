@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { MobileLayout } from "./components/MobileLayout";
+import { ProtectedRoute, PublicOnlyRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./hooks/useAuth";
 import { InventoryPage } from "./pages/Inventory";
 import { LoginPage } from "./pages/Login";
@@ -11,13 +12,20 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route element={<MobileLayout />}>
-            <Route index element={<Navigate to="/inventory" replace />} />
+          <Route element={<PublicOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/inventory" element={<InventoryPage />} />
-            <Route path="/looks" element={<LooksPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
           </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MobileLayout />}>
+              <Route index element={<Navigate to="/inventory" replace />} />
+              <Route path="/inventory" element={<InventoryPage />} />
+              <Route path="/looks" element={<LooksPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<Navigate to="/inventory" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
