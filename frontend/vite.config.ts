@@ -14,8 +14,8 @@ export default defineConfig({
         "pwa-maskable-512x512.png",
       ],
       manifest: {
-        name: "Glam Tracker",
-        short_name: "GlamTracker",
+        name: "Lux",
+        short_name: "Lux",
         description: "Gestión de inventario de maquillaje y looks guardados.",
         theme_color: "#b83b5e",
         background_color: "#fff8fa",

@@ -1,17 +1,19 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Configuración de la aplicación cargada desde variables de entorno."""
 
-    app_name: str = "Glam Tracker API"
+    app_name: str = "Lux API"
     app_env: str = "development"
     database_url: str = (
-        "postgresql+psycopg://glamtracker:glamtracker_dev@localhost:5432/glamtracker"
+        "postgresql+psycopg://glamtracker:glamtracker_dev@localhost:5433/glamtracker"
     )
-    jwt_secret_key: str = "dev-secret-change-me"
+    # Obligatorio desde entorno / .env: nunca hardcodear un secreto por defecto
+    jwt_secret_key: str = Field(..., min_length=1)
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     cors_allowed_origins: list[str] = ["http://localhost:5173"]

@@ -133,8 +133,30 @@ def test_upload_invalid_mime_type_returns_415(
     assert response.status_code == 415
 
 
-def test_upload_too_large_returns_413(client: TestClient, auth_headers: dict[str, str]) -> None:
-    """Archivo mayor a 5 MB devuelve 413."""
+def test_upload_spoofed_content_type_returns_415(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    upload_dir: Path,
+) -> None:
+    """Archivo no-imagen con Content-Type falsificado como image/jpeg devuelve 415."""
+    product = _create_product(client, auth_headers)
+
+    spoofed = io.BytesIO(b"esto no es un jpeg real, es texto plano")
+    response = client.post(
+        f"/api/v1/products/{product['id']}/photo",
+        files={"file": ("falso.jpg", spoofed, "image/jpeg")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 415
+    assert list(upload_dir.rglob("*")) == []
+
+
+def test_upload_too_large_returns_413(
+    client: TestClient,
+    auth_headers: dict[str, str],
+    upload_dir: Path,
+) -> None:
+    """Archivo mayor a 5 MB devuelve 413 y no deja archivos parciales en disco."""
     product = _create_product(client, auth_headers)
 
     # Crear archivo de ~6 MB
@@ -147,6 +169,9 @@ def test_upload_too_large_returns_413(client: TestClient, auth_headers: dict[str
         headers=auth_headers,
     )
     assert response.status_code == 413
+    # No deben quedar archivos parciales guardados
+    saved_files = [p for p in upload_dir.rglob("*") if p.is_file()]
+    assert saved_files == []
 
 
 def test_upload_png_success(client: TestClient, auth_headers: dict[str, str]) -> None:
@@ -164,10 +189,10 @@ def test_upload_png_success(client: TestClient, auth_headers: dict[str, str]) ->
 
 
 def test_upload_webp_success(client: TestClient, auth_headers: dict[str, str]) -> None:
-    """Subir una imagen WebP es aceptado."""
+    """Subir una imagen WebP con cabecera RIFF+WEBP válida es aceptado."""
     product = _create_product(client, auth_headers)
 
-    fake_webp = io.BytesIO(b"RIFF" + b"\x00" * 100)
+    fake_webp = io.BytesIO(b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 100)
     response = client.post(
         f"/api/v1/products/{product['id']}/photo",
         files={"file": ("test.webp", fake_webp, "image/webp")},

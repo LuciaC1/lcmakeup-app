@@ -4,7 +4,7 @@ Guía para asistentes de IA que trabajen en este repositorio. Leela completa ant
 
 ## Proyecto
 
-lcmakeup-app: PWA mobile-first para gestionar maquillaje personal (inventario de productos, looks guardados y, en una fase posterior, un chatbot con IA). Monorepo con backend en Python y frontend en React.
+Lux (repo `lcmakeup-app`): PWA mobile-first para gestionar maquillaje personal (inventario de productos, looks guardados y, en una fase posterior, un chatbot con IA). Monorepo con backend en Python y frontend en React.
 
 ## Stack
 
@@ -37,15 +37,17 @@ Antes de dar una tarea por terminada, tienen que pasar los tests y `ruff`. Si al
 ## Reglas de base de datos
 
 - NUNCA edites una migración ya existente (por ejemplo `0001_init_schema.py`). Todo cambio de esquema va en una migración nueva generada con Alembic.
+- Los enums `ProductCategory` y `ProductStatus` (`app/models/enums.py`) tienen constraints `CHECK` en PostgreSQL (`0002_add_product_enums.py`). Si agregás, renombrás o quitás valores, generá una migración nueva de Alembic (y actualizá `frontend/src/types/models.ts`).
 - Los ids son UUID. Las foreign keys hacia `users` llevan `ON DELETE CASCADE`.
+- PostgreSQL en Docker se publica en `POSTGRES_PORT` (`5433` por defecto, para evitar conflictos con `5432` local).
 - No uses SQL crudo si SQLAlchemy lo resuelve.
 
 ## Seguridad
 
-- Cada recurso pertenece a un usuario. Todo acceso a productos y looks se filtra por el usuario autenticado. Si el recurso es de otra persona, respondé 404 (no 403).
-- Nunca devuelvas `password_hash` en una respuesta.
-- No hardcodees secretos. No leas, modifiques ni muestres `.env`; si hace falta una variable nueva, agregala a `.env.example`.
-- Archivos subidos: solo jpeg/png/webp, máximo 5 MB, nombre generado con uuid, nunca el original.
+- Cada recurso pertenece a un usuario. Todo acceso a productos y looks (listado, detalle, actualización y borrado) se filtra por `user_id` en el repositorio. Si el recurso es de otra persona, respondé 404 (no 403).
+- Nunca devuelvas `password_hash` en una respuesta. Las contraseñas tienen mínimo 8 caracteres y máximo 72 bytes UTF-8 (límite de bcrypt).
+- No hardcodees secretos (`JWT_SECRET_KEY` es obligatorio desde entorno/`.env`, sin default en `config.py`). No leas, modifiques ni muestres `.env`; si hace falta una variable nueva, agregala a `.env.example`.
+- Archivos subidos: solo jpeg/png/webp validados por `Content-Type` y *magic bytes* reales, máximo 5 MB cortando la lectura por chunks, nombre generado con uuid (nunca el original) y borrado del disco al reemplazar o eliminar el recurso.
 
 ## Convenciones de código
 
@@ -57,7 +59,7 @@ Antes de dar una tarea por terminada, tienen que pasar los tests y `ruff`. Si al
 ## Tests
 
 - Todo endpoint nuevo lleva tests, incluyendo el caso de acceso a recursos de otro usuario.
-- Los tests usan una base de datos aislada; nunca la de desarrollo.
+- Los tests usan una base de datos aislada (`sqlite:///:memory:` por defecto, configurable con `TEST_DATABASE_URL`) y `tmp_path` para uploads; nunca tocan la base de desarrollo ni requieren Docker levantado.
 
 ## Preguntame antes de
 

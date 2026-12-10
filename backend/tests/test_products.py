@@ -256,6 +256,61 @@ def test_status_sin_abrir_with_opened_at_fails(
     assert response.status_code == 422
 
 
+def test_patch_status_sin_abrir_on_opened_product_fails(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """PATCH a status=sin_abrir falla si el producto guardado ya tiene opened_at."""
+    product = _create_product(
+        client,
+        auth_headers,
+        opened_at="2026-01-01",
+        pao_months=6,
+        status="en_uso",
+    )
+    response = client.patch(
+        f"/api/v1/products/{product['id']}",
+        json={"status": "sin_abrir"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_patch_opened_at_on_sin_abrir_product_fails(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """PATCH agregando opened_at falla si el producto guardado está sin_abrir."""
+    product = _create_product(client, auth_headers, status="sin_abrir")
+    response = client.patch(
+        f"/api/v1/products/{product['id']}",
+        json={"opened_at": "2026-01-01"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_patch_clearing_opened_at_clears_expires_at(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """PATCH limpiando opened_at a null recalcula expires_at a null."""
+    product = _create_product(
+        client,
+        auth_headers,
+        opened_at="2026-01-01",
+        pao_months=6,
+        status="en_uso",
+    )
+    assert product["expires_at"] == "2026-07-01"
+
+    response = client.patch(
+        f"/api/v1/products/{product['id']}",
+        json={"opened_at": None},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["opened_at"] is None
+    assert response.json()["expires_at"] is None
+
+
 # ── Filtro /expiring ───────────────────────────────────────────
 
 

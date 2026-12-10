@@ -1,6 +1,10 @@
 """Tests de autenticación: registro, login y /me."""
 
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError as PydanticValidationError
+
+from app.core.config import Settings
 
 
 def test_register_success(client: TestClient) -> None:
@@ -107,3 +111,29 @@ def test_me_with_invalid_token_returns_401(client: TestClient) -> None:
         headers={"Authorization": "Bearer invalid-token-here"},
     )
     assert response.status_code == 401
+
+
+def test_register_password_over_72_bytes_returns_422(client: TestClient) -> None:
+    """Contraseña mayor a 72 bytes (límite de bcrypt) devuelve 422."""
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"email": "long@example.com", "password": "a" * 73},
+    )
+    assert response.status_code == 422
+
+
+def test_register_multibyte_password_over_72_bytes_returns_422(client: TestClient) -> None:
+    """Contraseña UTF-8 con menos de 72 caracteres pero más de 72 bytes devuelve 422."""
+    # 'ñ' ocupa 2 bytes en UTF-8: 40 caracteres = 80 bytes
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"email": "utf8@example.com", "password": "ñ" * 40},
+    )
+    assert response.status_code == 422
+
+
+def test_settings_requires_jwt_secret_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Settings debe fallar si JWT_SECRET_KEY no está definido en entorno."""
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    with pytest.raises(PydanticValidationError):
+        Settings(_env_file=None)  # type: ignore[call-arg]

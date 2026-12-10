@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Any
 from uuid import UUID
 
 from dateutil.relativedelta import relativedelta
@@ -94,33 +95,43 @@ class ProductService:
     ) -> ProductResponse:
         """Actualiza parcialmente un producto y recalcula expires_at."""
         product = self._get_owned_product(product_id, user_id)
-        update_data = payload.model_dump(exclude_unset=True)
+        raw_update = payload.model_dump(exclude_unset=True)
 
-        for field, value in update_data.items():
+        values: dict[str, Any] = {}
+        for field, value in raw_update.items():
             if field in ("category", "status") and value is not None:
-                setattr(product, field, value.value if hasattr(value, "value") else value)
+                values[field] = value.value if hasattr(value, "value") else value
             else:
-                setattr(product, field, value)
+                values[field] = value
+
+        # Evaluar estado final combinando el producto guardado con los cambios del PATCH
+        final_opened_at = values["opened_at"] if "opened_at" in values else product.opened_at
+        final_pao_months = values["pao_months"] if "pao_months" in values else product.pao_months
+        final_status = values["status"] if "status" in values else product.status
+
+        # Validar coherencia status ↔ opened_at antes de persistir
+        _validate_status_vs_opened(final_opened_at, final_status)
 
         # Recalcular vencimiento con los valores finales
-        product.expires_at = _calculate_expires_at(product.opened_at, product.pao_months)
+        values["expires_at"] = _calculate_expires_at(final_opened_at, final_pao_months)
 
-        # Validar coherencia status ↔ opened_at
-        _validate_status_vs_opened(product.opened_at, product.status)
-
-        product = self.product_repository.update(product)
-        return ProductResponse.model_validate(product)
+        updated = self.product_repository.update(product_id, user_id, values)
+        if not updated:
+            raise NotFoundError("Producto no encontrado")
+        return ProductResponse.model_validate(updated)
 
     def delete_product(self, product_id: UUID, user_id: UUID) -> str | None:
         """Elimina un producto y devuelve la photo_url para borrado en disco."""
         product = self._get_owned_product(product_id, user_id)
         photo_url = product.photo_url
-        self.product_repository.delete(product)
+        deleted = self.product_repository.delete(product_id, user_id)
+        if not deleted:
+            raise NotFoundError("Producto no encontrado")
         return photo_url
 
     def set_photo(self, product_id: UUID, user_id: UUID, photo_url: str) -> ProductResponse:
         """Actualiza la URL de la foto de un producto."""
-        product = self._get_owned_product(product_id, user_id)
-        product.photo_url = photo_url
-        product = self.product_repository.update(product)
-        return ProductResponse.model_validate(product)
+        updated = self.product_repository.update(product_id, user_id, {"photo_url": photo_url})
+        if not updated:
+            raise NotFoundError("Producto no encontrado")
+        return ProductResponse.model_validate(updated)

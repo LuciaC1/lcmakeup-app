@@ -5,7 +5,7 @@ export function MobileLayout() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <h1>Glam Tracker</h1>
+        <h1>Lux</h1>
       </header>
       <main className="app-main">
         <Outlet />
