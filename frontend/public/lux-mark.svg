@@ -1,11 +1,114 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="240" height="70" viewBox="0 0 240 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>
+  #Vector_3,
+  #Vector_4 {
+    opacity: 0;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: lux-stroke-draw 0.92s linear 0.08s forwards;
+  }
+
+  #Group {
+    opacity: 0;
+    animation: lux-brush-sweep 1.15s linear 0.08s forwards;
+  }
+
+  #LuxSparkle {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lux-sparkle-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.96s forwards;
+  }
+
+  @keyframes lux-stroke-draw {
+    0% { opacity: 0; stroke-dashoffset: 100.00; }
+    2% { opacity: 1; stroke-dashoffset: 99.90; }
+    5% { opacity: 1; stroke-dashoffset: 99.38; }
+    10% { opacity: 1; stroke-dashoffset: 97.55; }
+    15% { opacity: 1; stroke-dashoffset: 94.55; }
+    20% { opacity: 1; stroke-dashoffset: 90.45; }
+    25% { opacity: 1; stroke-dashoffset: 85.36; }
+    30% { opacity: 1; stroke-dashoffset: 79.39; }
+    35% { opacity: 1; stroke-dashoffset: 72.70; }
+    40% { opacity: 1; stroke-dashoffset: 65.45; }
+    45% { opacity: 1; stroke-dashoffset: 57.82; }
+    50% { opacity: 1; stroke-dashoffset: 50.00; }
+    55% { opacity: 1; stroke-dashoffset: 42.18; }
+    60% { opacity: 1; stroke-dashoffset: 34.55; }
+    65% { opacity: 1; stroke-dashoffset: 27.30; }
+    70% { opacity: 1; stroke-dashoffset: 20.61; }
+    75% { opacity: 1; stroke-dashoffset: 14.64; }
+    80% { opacity: 1; stroke-dashoffset: 9.55; }
+    85% { opacity: 1; stroke-dashoffset: 5.45; }
+    90% { opacity: 1; stroke-dashoffset: 2.45; }
+    95% { opacity: 1; stroke-dashoffset: 0.62; }
+    100% { opacity: 1; stroke-dashoffset: 0.00; }
+  }
+
+  @keyframes lux-brush-sweep {
+    0% { opacity: 0; transform: translate(-185.61px, 33.85px); }
+    4% { opacity: 0.6; transform: translate(-184.45px, 33.36px); }
+    8% { opacity: 1; transform: translate(-181.06px, 32.05px); }
+    12% { opacity: 1; transform: translate(-175.26px, 30.12px); }
+    16% { opacity: 1; transform: translate(-167.33px, 28.07px); }
+    20% { opacity: 1; transform: translate(-157.19px, 26.22px); }
+    24% { opacity: 1; transform: translate(-145.27px, 24.88px); }
+    28% { opacity: 1; transform: translate(-131.75px, 24.14px); }
+    32% { opacity: 1; transform: translate(-117.16px, 23.94px); }
+    36% { opacity: 1; transform: translate(-101.82px, 24.07px); }
+    40% { opacity: 1; transform: translate(-86.08px, 24.27px); }
+    44% { opacity: 1; transform: translate(-70.34px, 24.28px); }
+    48% { opacity: 1; transform: translate(-54.89px, 23.88px); }
+    52% { opacity: 1; transform: translate(-40.37px, 22.93px); }
+    56% { opacity: 1; transform: translate(-26.96px, 21.42px); }
+    60% { opacity: 1; transform: translate(-15.13px, 19.47px); }
+    64% { opacity: 1; transform: translate(-5.05px, 17.27px); }
+    68% { opacity: 1; transform: translate(2.86px, 15.15px); }
+    72% { opacity: 1; transform: translate(8.70px, 13.34px); }
+    76% { opacity: 1; transform: translate(12.15px, 12.17px); }
+    80% { opacity: 1; transform: translate(13.34px, 11.75px); }
+    85% { opacity: 1; transform: translate(10.00px, 8.81px); }
+    90% { opacity: 1; transform: translate(5.34px, 4.70px); }
+    95% { opacity: 1; transform: translate(1.60px, 1.41px); }
+    100% { opacity: 1; transform: translate(0px, 0px); }
+  }
+
+  @keyframes lux-sparkle-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(1.14);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #Vector_3,
+    #Vector_4,
+    #Group,
+    #LuxSparkle {
+      animation: none;
+      opacity: 1;
+      stroke-dashoffset: 0;
+      transform: none;
+    }
+  }
+</style>
 <g id="Frame">
 <path id="Vector" opacity="0.78" d="M40.7895 3.68421H81.3158L149.474 66.3158H108.947L40.7895 3.68421Z" fill="white"/>
 <path id="Vector_2" opacity="0.24" d="M81.3158 3.68421H105.263L173.421 66.3158H149.474L81.3158 3.68421Z" fill="#B8C8E8"/>
-<path id="Vector_3" d="M20.5263 44.2105C72.1053 22.1053 147.632 47.8947 219.474 22.1053" stroke-width="6.44737" stroke-linecap="round" stroke="url(#paint0_linear_0_20)"/>
-<path id="Vector_4" opacity="0.92" d="M26.0526 42.8289C73.9474 23.0263 147.632 45.5921 213.947 23.0263" stroke-width="1.65789" stroke-linecap="round" stroke="white"/>
+<path id="Vector_3" pathLength="100" d="M20.5263 44.2105C72.1053 22.1053 147.632 47.8947 219.474 22.1053" stroke-width="6.44737" stroke-linecap="round" stroke="url(#paint0_linear_0_20)"/>
+<path id="Vector_4" pathLength="100" opacity="0.92" d="M26.0526 42.8289C73.9474 23.0263 147.632 45.5921 213.947 23.0263" stroke-width="1.65789" stroke-linecap="round" stroke="white"/>
+<g id="LuxSparkle">
 <path id="Vector_5" d="M217.632 11.9737L219.658 18.2368L225.921 20.2632L219.658 22.2895L217.632 28.5526L215.605 22.2895L209.342 20.2632L215.605 18.2368L217.632 11.9737Z" fill="#8B99B8"/>
 <path id="Vector_6" d="M217.632 14.2763L218.829 19.0658L223.618 20.2632L218.829 21.4605L217.632 26.25L216.434 21.4605L211.645 20.2632L216.434 19.0658L217.632 14.2763Z" fill="white"/>
+</g>
 <g id="Group">
 <path id="Vector_7" d="M164.189 12.9996L123.145 18.768C121.382 19.0157 120.153 20.6459 120.401 22.4089C120.649 24.172 122.279 25.4004 124.042 25.1526L165.086 19.3842C166.849 19.1364 168.078 17.5063 167.83 15.7433C167.582 13.9802 165.952 12.7518 164.189 12.9996Z" fill="#18181D"/>
 <path id="Vector_8" d="M178.718 10.4926L168.685 11.9026C167.93 12.0088 167.403 12.7074 167.509 13.463L168.15 18.0235C168.256 18.7791 168.955 19.3055 169.711 19.1993L179.744 17.7893C180.499 17.6831 181.026 16.9845 180.919 16.2289L180.279 11.6684C180.172 10.9128 179.474 10.3864 178.718 10.4926Z" fill="url(#paint1_linear_0_20)"/>
