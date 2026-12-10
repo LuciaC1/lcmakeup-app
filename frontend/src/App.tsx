@@ -5,6 +5,8 @@ import { AuthProvider } from "./hooks/useAuth";
 import { InventoryPage } from "./pages/Inventory";
 import { LoginPage } from "./pages/Login";
 import { LooksPage } from "./pages/Looks";
+import { ProductDetailPage } from "./pages/ProductDetail";
+import { ProductFormPage } from "./pages/ProductForm";
 import { ProfilePage } from "./pages/Profile";
 
 export function App() {
@@ -23,6 +25,10 @@ export function App() {
               <Route path="/looks" element={<LooksPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
+
+            <Route path="/products/new" element={<ProductFormPage />} />
+            <Route path="/products/:productId" element={<ProductDetailPage />} />
+            <Route path="/products/:productId/edit" element={<ProductFormPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/inventory" replace />} />
