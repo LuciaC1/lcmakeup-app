@@ -1,8 +1,32 @@
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: #fff8fa;
-  color: #24191e;
+  --lux-bg-canvas: #f4f5f7;
+  --lux-bg-surface: #fafbfd;
+  --lux-bg-subtle: #e6e8ee;
+  --lux-text-primary: #18181d;
+  --lux-text-secondary: #555661;
+  --lux-text-inverse: #f4f5f7;
+  --lux-accent-amethyst: #5a496b;
+  --lux-border-subtle: #d8dce4;
+  --lux-border-silver: #c7ccd6;
+  --lux-border-prism: #b4bfd2;
+  --lux-status-warn-bg: #fbebc8;
+  --lux-status-warn-text: #7a4b00;
+  --lux-status-expired-bg: #fce8eb;
+  --lux-status-expired-text: #8e1f2e;
+  --lux-radius-sm: 12px;
+  --lux-radius-md: 16px;
+  --lux-radius-lg: 22px;
+  --lux-radius-pill: 9999px;
+  --lux-shadow-prism: 0 4px 14px rgba(184, 158, 212, 0.2), 0 10px 26px rgba(142, 168, 220, 0.26);
+  --lux-shadow-card: 0 6px 18px rgba(90, 73, 107, 0.06);
+  --lux-shadow-cta: 0 8px 20px rgba(24, 24, 29, 0.2);
+  --lux-font-display: "Cormorant Garamond", Georgia, serif;
+  --lux-font-sans: "Jost", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  font-family: var(--lux-font-sans);
+  background-color: var(--lux-bg-canvas);
+  color: var(--lux-text-primary);
 }
 
 * {
@@ -12,7 +36,17 @@
 body {
   margin: 0;
   min-height: 100dvh;
+  background-color: var(--lux-bg-canvas);
+  color: var(--lux-text-primary);
+  -webkit-font-smoothing: antialiased;
 }
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* ── Shell principal autenticado ─────────────────────────────────── */
 
 .app-shell {
   display: flex;
@@ -20,25 +54,29 @@ body {
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
-  background-color: #ffffff;
-  border-inline: 1px solid #f2e2e7;
+  background-color: var(--lux-bg-canvas);
+  border-inline: 1px solid var(--lux-border-subtle);
 }
 
 .app-header {
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #f2e2e7;
+  background-color: var(--lux-bg-surface);
+  border-bottom: 1px solid var(--lux-border-subtle);
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.125rem;
-  color: #b83b5e;
+  font-family: var(--lux-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--lux-text-primary);
 }
 
 .app-main {
   flex: 1;
   padding: 1.25rem;
-  padding-bottom: 5rem;
+  padding-bottom: 5.5rem;
 }
 
 .bottom-nav {
@@ -50,9 +88,27 @@ body {
   max-width: 480px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background-color: #ffffff;
-  border-top: 1px solid #f2e2e7;
+  background-color: var(--lux-bg-surface);
+  border-top: 1px solid var(--lux-border-subtle);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.7rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--lux-text-secondary);
+}
+
+.bottom-nav__link--active {
+  color: var(--lux-accent-amethyst);
+  font-weight: 600;
 }
 
 .auth-loading {
@@ -62,24 +118,521 @@ body {
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
-  background-color: #ffffff;
-  color: #6b5860;
+  background-color: var(--lux-bg-canvas);
+  color: var(--lux-text-secondary);
   font-size: 0.95rem;
 }
 
-.bottom-nav__link {
+/* ── Pantallas de Bienvenida y Acceso (Cristal Plateado) ─────────── */
+
+.lux-auth-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 22px calc(24px + env(safe-area-inset-bottom));
+  background-color: var(--lux-bg-canvas);
+}
+
+.lux-auth-shell--centered {
+  justify-content: center;
+}
+
+.lux-prism-edge {
+  width: 100%;
+  padding: 2.5px;
+  border-radius: 24px;
+  background-image: linear-gradient(
+    138deg,
+    #b4bfd2 0%,
+    #8fb0ea 28%,
+    #c2a4de 56%,
+    #8ec6ce 80%,
+    #aab5c8 100%
+  );
+  box-shadow: var(--lux-shadow-prism);
+}
+
+.lux-hero-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
-  padding: 0.65rem 0.25rem;
-  font-size: 0.75rem;
-  text-decoration: none;
-  color: #6b5860;
+  gap: 8px;
+  width: 100%;
+  padding: 24px 20px 26px;
+  border-radius: var(--lux-radius-lg);
+  background-color: var(--lux-bg-surface);
+  background-image:
+    radial-gradient(ellipse 48% 48% at 95% 5%, rgba(148, 180, 238, 0.34), rgba(184, 200, 232, 0.14) 55%, transparent 100%),
+    radial-gradient(ellipse 46% 46% at 5% 95%, rgba(200, 172, 226, 0.3), rgba(210, 196, 222, 0.12) 55%, transparent 100%),
+    radial-gradient(ellipse 36% 36% at 88% 92%, rgba(158, 206, 214, 0.24), transparent 100%);
+  overflow: hidden;
 }
 
-.bottom-nav__link--active {
-  color: #b83b5e;
+.lux-hero-card--welcome {
+  gap: 12px;
+  padding: 20px 20px 24px;
+}
+
+.lux-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.lux-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--lux-radius-pill);
+  border: 1px solid var(--lux-border-silver);
+  background-color: var(--lux-bg-surface);
+  font-size: 11px;
   font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lux-accent-amethyst);
+}
+
+.lux-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lux-accent-amethyst);
+}
+
+.lux-prism-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--lux-radius-pill);
+  border: 1.5px solid var(--lux-border-prism);
+  background-color: var(--lux-bg-surface);
+  flex-shrink: 0;
+}
+
+.lux-prism-badge--floating {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  box-shadow: var(--lux-shadow-prism);
+}
+
+.lux-brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.lux-brand-mark {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.lux-display-title {
+  margin: 0;
+  font-family: var(--lux-font-display);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 42px;
+  letter-spacing: -0.6px;
+  color: var(--lux-text-primary);
+}
+
+.lux-editorial-subtitle {
+  margin: 0;
+  font-family: var(--lux-font-display);
+  font-size: 18px;
+  font-weight: 500;
+  font-style: italic;
+  line-height: 24px;
+  color: var(--lux-text-secondary);
+  text-align: center;
+}
+
+.lux-divider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--lux-border-subtle);
+}
+
+/* Lista de destacados en Bienvenida */
+
+.lux-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding-top: 4px;
+  margin: 0;
+  list-style: none;
+  padding-left: 0;
+}
+
+.lux-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.lux-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--lux-radius-pill);
+  background-color: var(--lux-bg-subtle);
+  flex-shrink: 0;
+}
+
+.lux-feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lux-feature-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--lux-text-primary);
+}
+
+.lux-feature-desc {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+/* Bloque inferior de instalación PWA */
+
+.lux-welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.lux-install-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--lux-radius-lg);
+  border: 1.75px solid var(--lux-border-prism);
+  background-color: var(--lux-bg-surface);
+  background-image:
+    radial-gradient(ellipse 48% 48% at 95% 5%, rgba(148, 180, 238, 0.25), rgba(184, 200, 232, 0.1) 55%, transparent 100%),
+    radial-gradient(ellipse 46% 46% at 5% 95%, rgba(200, 172, 226, 0.22), rgba(210, 196, 222, 0.09) 55%, transparent 100%),
+    radial-gradient(ellipse 36% 36% at 88% 92%, rgba(158, 206, 214, 0.18), transparent 100%);
+  box-shadow: var(--lux-shadow-prism);
+}
+
+.lux-install-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lux-install-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--lux-radius-sm);
+  border: 1.5px solid var(--lux-border-prism);
+  background-color: var(--lux-bg-surface);
+  flex-shrink: 0;
+}
+
+.lux-install-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lux-install-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lux-accent-amethyst);
+}
+
+.lux-install-hint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+  text-align: center;
+}
+
+.lux-install-feedback {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--lux-radius-sm);
+  background-color: var(--lux-bg-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--lux-text-primary);
+  text-align: center;
+}
+
+/* Tarjeta de formulario de Acceso */
+
+.lux-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 18px 22px;
+  border-radius: var(--lux-radius-lg);
+  border: 1px solid var(--lux-border-subtle);
+  background-color: var(--lux-bg-surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    var(--lux-shadow-card);
+}
+
+.lux-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border-radius: var(--lux-radius-pill);
+  background-color: var(--lux-bg-subtle);
+}
+
+.lux-segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--lux-radius-pill);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--lux-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lux-segmented__btn--active {
+  background-color: var(--lux-bg-surface);
+  color: var(--lux-text-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    var(--lux-shadow-card);
+}
+
+.lux-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.lux-field__label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+.lux-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--lux-radius-sm);
+  border: 1px solid var(--lux-border-subtle);
+  background-color: var(--lux-bg-canvas);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lux-input-wrap:focus-within {
+  border-color: var(--lux-accent-amethyst);
+  box-shadow: 0 0 0 3px rgba(90, 73, 107, 0.12);
+}
+
+.lux-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--lux-text-primary);
+}
+
+.lux-input::placeholder {
+  color: #8a8c99;
+}
+
+.lux-eye-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.lux-eye-btn:hover {
+  opacity: 1;
+}
+
+.lux-eye-btn--active {
+  opacity: 0.5;
+}
+
+.lux-field__hint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+.lux-alert-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--lux-radius-sm);
+  background-color: var(--lux-status-expired-bg);
+  color: var(--lux-status-expired-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* Botones Cristal Plateado */
+
+.lux-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--lux-radius-pill);
+  border: 1.25px solid var(--lux-border-prism);
+  background-image: linear-gradient(151deg, #18181d 0%, #2b2b36 39%, #18181d 82%);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 232, 240, 0.42),
+    var(--lux-shadow-cta);
+  color: var(--lux-text-inverse);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.lux-btn-primary:hover:not(:disabled) {
+  opacity: 0.94;
+}
+
+.lux-btn-primary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.lux-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.lux-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--lux-radius-pill);
+  border: 1px solid var(--lux-border-silver);
+  background-color: var(--lux-bg-surface);
+  color: var(--lux-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.lux-btn-secondary:hover:not(:disabled) {
+  background-color: var(--lux-bg-subtle);
+}
+
+.lux-auth-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.lux-auth-privacy {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+.lux-link-subtle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lux-accent-amethyst);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
