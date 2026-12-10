@@ -636,3 +636,243 @@ input {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* ── Pantalla 06 · Perfil (Cristal Plateado) ─────────────────────── */
+
+.lux-profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: calc(100dvh - 140px);
+}
+
+.lux-screen-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lux-screen-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lux-accent-amethyst);
+}
+
+.lux-screen-title {
+  margin: 0;
+  font-family: var(--lux-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.3px;
+  color: var(--lux-text-primary);
+}
+
+.lux-account-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border-radius: var(--lux-radius-lg);
+  background-color: var(--lux-bg-surface);
+  background-image:
+    radial-gradient(ellipse 48% 58% at 95% 5%, rgba(148, 180, 238, 0.34), rgba(184, 200, 232, 0.14) 55%, transparent 100%),
+    radial-gradient(ellipse 46% 56% at 5% 95%, rgba(200, 172, 226, 0.3), rgba(210, 196, 222, 0.12) 55%, transparent 100%),
+    radial-gradient(ellipse 36% 46% at 88% 92%, rgba(158, 206, 214, 0.24), transparent 100%);
+}
+
+.lux-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--lux-radius-pill);
+  border: 2px solid var(--lux-border-prism);
+  background-color: var(--lux-bg-subtle);
+  flex-shrink: 0;
+  font-family: var(--lux-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.3px;
+  color: var(--lux-accent-amethyst);
+}
+
+.lux-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lux-account-email {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--lux-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lux-account-since {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+.lux-profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lux-section-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--lux-text-secondary);
+}
+
+.lux-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.lux-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border-radius: var(--lux-radius-md);
+  border: 1px solid var(--lux-border-subtle);
+  background-color: var(--lux-bg-surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    var(--lux-shadow-card);
+  color: var(--lux-text-primary);
+}
+
+.lux-stat-value {
+  margin: 0;
+  font-family: var(--lux-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.3px;
+}
+
+.lux-stat-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+.lux-stat-card--warn {
+  border-color: var(--lux-status-warn-bg);
+  background-color: var(--lux-status-warn-bg);
+  box-shadow: none;
+  color: var(--lux-status-warn-text);
+}
+
+.lux-stat-card--warn .lux-stat-label {
+  color: var(--lux-status-warn-text);
+}
+
+.lux-expiring-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--lux-radius-lg);
+  border: 1.5px solid var(--lux-border-prism);
+  background-color: var(--lux-bg-surface);
+  background-image: linear-gradient(
+    154deg,
+    rgba(250, 251, 253, 0) 7%,
+    rgba(250, 251, 253, 0) 34%,
+    rgba(184, 200, 232, 0.22) 44%,
+    rgba(210, 196, 222, 0.2) 51%,
+    rgba(200, 220, 224, 0.16) 58%,
+    rgba(250, 251, 253, 0) 68%,
+    rgba(250, 251, 253, 0) 92%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    var(--lux-shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.lux-expiring-card:hover {
+  border-color: var(--lux-accent-amethyst);
+}
+
+.lux-expiring-card:active {
+  transform: scale(0.99);
+}
+
+.lux-expiring-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--lux-radius-pill);
+  background-color: var(--lux-bg-subtle);
+  flex-shrink: 0;
+}
+
+.lux-expiring-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.lux-profile-spacer {
+  flex: 1;
+  min-height: 12px;
+}
+
+.lux-session-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.lux-btn-danger-secondary {
+  color: var(--lux-status-expired-text);
+}
+
+.lux-version-caption {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
