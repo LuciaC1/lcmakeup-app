@@ -4,7 +4,6 @@ const NAV_ITEMS = [
   { to: "/inventory", label: "Inventario" },
   { to: "/looks", label: "Looks" },
   { to: "/profile", label: "Perfil" },
-  { to: "/login", label: "Acceso" },
 ];
 
 export function BottomNav() {
