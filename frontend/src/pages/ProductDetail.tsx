@@ -6,6 +6,7 @@ import {
   ExpirationBadge,
   STATUS_LABELS,
   formatDateShort,
+  getExpirationCountdownLabel,
   getExpirationState,
   getPlaceholderForCategory,
   validatePhotoFile,
@@ -114,14 +115,19 @@ export function ProductDetailPage() {
   };
 
   const expState = getExpirationState(product?.expires_at ?? null);
+  const expiryCountdown = getExpirationCountdownLabel(product?.expires_at ?? null, {
+    showExtendedDays: true,
+  });
   const expiryCellClass =
     expState === "expired"
       ? "lux-pao-cell lux-pao-cell--expired"
-      : expState === "soon"
-        ? "lux-pao-cell lux-pao-cell--warn"
-        : expState === "valid"
-          ? "lux-pao-cell lux-pao-cell--valid"
-          : "lux-pao-cell";
+      : expState === "urgent"
+        ? "lux-pao-cell lux-pao-cell--urgent"
+        : expState === "soon"
+          ? "lux-pao-cell lux-pao-cell--warn"
+          : expState === "valid"
+            ? "lux-pao-cell lux-pao-cell--valid"
+            : "lux-pao-cell";
 
   return (
     <div className="lux-subpage-shell">
@@ -314,6 +320,9 @@ export function ProductDetailPage() {
                   <span className="lux-pao-cell__value">
                     {formatDateShort(product.expires_at)}
                   </span>
+                  {expiryCountdown && (
+                    <span className="lux-pao-cell__sub">{expiryCountdown}</span>
+                  )}
                 </div>
               </div>
             </section>

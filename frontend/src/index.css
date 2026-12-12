@@ -916,6 +916,12 @@ textarea {
   color: var(--lux-status-warn-text);
 }
 
+.lux-badge--urgent {
+  background-color: #f8dda4;
+  color: #6b3e00;
+  box-shadow: inset 0 0 0 1px rgba(122, 75, 0, 0.25);
+}
+
 .lux-badge--expired {
   background-color: var(--lux-status-expired-bg);
   color: var(--lux-status-expired-text);
@@ -1539,6 +1545,23 @@ textarea {
   color: var(--lux-status-warn-text);
 }
 
+.lux-pao-cell--urgent {
+  background-color: #f8dda4;
+  color: #6b3e00;
+  box-shadow: inset 0 0 0 1px rgba(122, 75, 0, 0.22);
+}
+
+.lux-pao-cell--urgent .lux-pao-cell__label {
+  color: #6b3e00;
+}
+
+.lux-pao-cell__sub {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  opacity: 0.9;
+}
+
 .lux-pao-cell--valid {
   background-color: var(--lux-status-valid-bg);
   color: var(--lux-status-valid-text);
@@ -1793,9 +1816,15 @@ textarea {
   color: var(--lux-status-valid-text);
 }
 
-.lux-expiry-preview--soon {
+.lux-expiry-preview--soon,
+.lux-expiry-preview--urgent {
   background-color: var(--lux-status-warn-bg);
   color: var(--lux-status-warn-text);
+}
+
+.lux-expiry-preview--urgent {
+  background-color: #f8dda4;
+  color: #6b3e00;
 }
 
 .lux-expiry-preview--expired {
@@ -1831,4 +1860,66 @@ textarea {
   background-color: var(--lux-bg-surface);
   border-top: 1px solid var(--lux-border-subtle);
   z-index: 15;
+}
+
+/* ── Vista de próximos vencimientos y secciones de atención ──────── */
+
+.lux-horizon-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--lux-radius-md);
+  border: 1px solid var(--lux-border-subtle);
+  background-color: var(--lux-bg-surface);
+}
+
+.lux-horizon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lux-attention-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.lux-attention-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lux-attention-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lux-attention-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--lux-radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.lux-attention-count--expired {
+  background-color: var(--lux-status-expired-bg);
+  color: var(--lux-status-expired-text);
+}
+
+.lux-attention-count--warn {
+  background-color: var(--lux-status-warn-bg);
+  color: var(--lux-status-warn-text);
 }
