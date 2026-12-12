@@ -1923,3 +1923,26 @@ textarea {
   background-color: var(--lux-status-warn-bg);
   color: var(--lux-status-warn-text);
 }
+
+/* ── Atajos rápidos de estado en Detalle ─────────────────────────── */
+
+.lux-quick-action-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.lux-status-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--lux-radius-sm);
+  background-color: var(--lux-status-valid-bg);
+  color: var(--lux-status-valid-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}

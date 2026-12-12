@@ -11,7 +11,15 @@ import {
   getPlaceholderForCategory,
   validatePhotoFile,
 } from "../components/ExpirationBadge";
-import type { Product } from "../types/models";
+import type { Product, ProductUpdate } from "../types/models";
+
+function getTodayIsoLocal(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
 
 export function ProductDetailPage() {
   const { productId } = useParams<{ productId: string }>();
@@ -28,6 +36,23 @@ export function ProductDetailPage() {
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+
+  // Limpiar mensaje de confirmación de cambio de estado automáticamente
+  useEffect(() => {
+    if (!statusFeedback) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setStatusFeedback(null);
+    }, 4500);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [statusFeedback]);
 
   const loadProduct = useCallback(async () => {
     if (!productId) {
@@ -92,6 +117,48 @@ export function ProductDetailPage() {
       }
     } finally {
       setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleQuickStatusAction = async (action: "open_today" | "finish" | "reopen") => {
+    if (!product) {
+      return;
+    }
+
+    setStatusError(null);
+    setStatusFeedback(null);
+    setIsUpdatingStatus(true);
+
+    const payload: ProductUpdate =
+      action === "open_today"
+        ? { status: "en_uso", opened_at: getTodayIsoLocal() }
+        : action === "finish"
+          ? { status: "terminado" }
+          : { status: "en_uso" };
+
+    try {
+      const updated = await apiClient.updateProduct(product.id, payload);
+      setProduct(updated);
+
+      if (action === "open_today") {
+        setStatusFeedback(
+          updated.expires_at
+            ? `¡Listo! Marcado en uso desde hoy. Vence el ${formatDateShort(updated.expires_at)}.`
+            : "¡Listo! Marcado en uso desde hoy.",
+        );
+      } else if (action === "finish") {
+        setStatusFeedback("Producto marcado como terminado.");
+      } else {
+        setStatusFeedback("Producto vuelto a «En uso».");
+      }
+    } catch (error) {
+      setStatusError(
+        error instanceof ApiError
+          ? error.message
+          : "No pudimos actualizar el estado del producto.",
+      );
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -292,6 +359,54 @@ export function ProductDetailPage() {
                 {product.finish && <span className="lux-meta-pill">{product.finish}</span>}
                 <span className="lux-meta-pill">{STATUS_LABELS[product.status]}</span>
               </div>
+            </div>
+
+            <div className="lux-quick-action-bar" aria-label="Acción rápida de estado">
+              {product.status === "sin_abrir" && (
+                <button
+                  type="button"
+                  className="lux-btn-primary"
+                  onClick={() => void handleQuickStatusAction("open_today")}
+                  disabled={isUpdatingStatus}
+                >
+                  {isUpdatingStatus ? "Actualizando..." : "Lo abrí hoy"}
+                </button>
+              )}
+
+              {product.status === "en_uso" && (
+                <button
+                  type="button"
+                  className="lux-btn-secondary"
+                  onClick={() => void handleQuickStatusAction("finish")}
+                  disabled={isUpdatingStatus}
+                >
+                  {isUpdatingStatus ? "Actualizando..." : "Marcar como terminado"}
+                </button>
+              )}
+
+              {product.status === "terminado" && (
+                <button
+                  type="button"
+                  className="lux-btn-secondary"
+                  onClick={() => void handleQuickStatusAction("reopen")}
+                  disabled={isUpdatingStatus}
+                >
+                  {isUpdatingStatus ? "Actualizando..." : "Volver a en uso"}
+                </button>
+              )}
+
+              {statusFeedback && (
+                <p className="lux-status-feedback" role="status" aria-live="polite">
+                  <img src="/icon-valid.svg" alt="" width={15} height={15} aria-hidden="true" />
+                  <span>{statusFeedback}</span>
+                </p>
+              )}
+
+              {statusError && (
+                <p className="lux-alert-error" role="alert">
+                  {statusError}
+                </p>
+              )}
             </div>
 
             <section className="lux-pao-card" aria-label="Ciclo de vida y PAO">
