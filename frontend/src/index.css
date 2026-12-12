@@ -1946,3 +1946,146 @@ textarea {
   font-weight: 500;
   line-height: 18px;
 }
+
+/* ── Ordenamiento y skeletons Cristal Plateado ───────────────────── */
+
+.lux-sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lux-sort-count {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-secondary);
+}
+
+.lux-sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lux-sort-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lux-text-secondary);
+}
+
+.lux-sort-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px 5px 12px;
+  border-radius: var(--lux-radius-pill);
+  border: 1px solid var(--lux-border-subtle);
+  background-color: var(--lux-bg-surface);
+}
+
+.lux-sort-select-wrap:focus-within {
+  border-color: var(--lux-accent-amethyst);
+}
+
+.lux-sort-select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  appearance: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--lux-text-primary);
+  cursor: pointer;
+}
+
+.lux-skeleton-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px 12px 12px;
+  border-radius: var(--lux-radius-lg);
+  border: 1px solid var(--lux-border-subtle);
+  background-color: var(--lux-bg-surface);
+}
+
+.lux-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.lux-detail-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lux-skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e6e8ee 25%, #f0f2f7 50%, #e6e8ee 75%);
+  background-size: 200% 100%;
+  animation: lux-shimmer 1.4s ease-in-out infinite;
+}
+
+.lux-skeleton--thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: var(--lux-radius-md);
+  flex-shrink: 0;
+}
+
+.lux-skeleton--hero-photo {
+  width: 100%;
+  height: 206px;
+  border-radius: var(--lux-radius-lg);
+}
+
+.lux-skeleton--eyebrow {
+  width: 42%;
+  height: 12px;
+}
+
+.lux-skeleton--title {
+  width: 74%;
+  height: 20px;
+}
+
+.lux-skeleton--meta {
+  width: 58%;
+  height: 14px;
+}
+
+.lux-skeleton--pill {
+  width: 96px;
+  height: 22px;
+  border-radius: var(--lux-radius-pill);
+}
+
+.lux-skeleton--cell {
+  width: 100%;
+  height: 58px;
+  border-radius: var(--lux-radius-sm);
+}
+
+@keyframes lux-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-skeleton {
+    animation: none;
+  }
+}

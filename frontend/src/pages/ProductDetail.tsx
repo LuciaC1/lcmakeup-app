@@ -239,8 +239,22 @@ export function ProductDetailPage() {
 
       <main className="lux-detail-content">
         {isLoading ? (
-          <div className="lux-state-card" role="status">
-            <p className="lux-feature-desc">Cargando detalle...</p>
+          <div className="lux-detail-skeleton" role="status" aria-label="Cargando detalle">
+            <div className="lux-skeleton lux-skeleton--hero-photo" aria-hidden="true" />
+            <div className="lux-skeleton-lines" aria-hidden="true">
+              <div className="lux-skeleton lux-skeleton--eyebrow" />
+              <div className="lux-skeleton lux-skeleton--title" />
+              <div className="lux-skeleton lux-skeleton--pill" />
+            </div>
+            <div className="lux-pao-card" aria-hidden="true">
+              <div className="lux-skeleton lux-skeleton--eyebrow" />
+              <div className="lux-pao-grid">
+                <div className="lux-skeleton lux-skeleton--cell" />
+                <div className="lux-skeleton lux-skeleton--cell" />
+                <div className="lux-skeleton lux-skeleton--cell" />
+                <div className="lux-skeleton lux-skeleton--cell" />
+              </div>
+            </div>
           </div>
         ) : notFound ? (
           <div className="lux-state-card">

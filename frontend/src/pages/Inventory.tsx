@@ -14,8 +14,15 @@ import type { Product, ProductCategory, ProductStatus } from "../types/models";
 type StatusFilter = "all" | ProductStatus;
 type CategoryFilter = "all" | ProductCategory;
 type ExpiringHorizon = 15 | 30 | 60;
+type SortOption = "recent" | "expiring" | "name";
 
 const EXPIRING_HORIZONS: ExpiringHorizon[] = [15, 30, 60];
+
+const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
+  { value: "recent", label: "Más recientes" },
+  { value: "expiring", label: "Vencen primero" },
+  { value: "name", label: "Nombre A–Z" },
+];
 
 const STATUS_FILTERS: Array<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "Todos" },
@@ -41,6 +48,7 @@ export function InventoryPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortOption>("recent");
   const [onlyAttention, setOnlyAttention] = useState<boolean>(
     () => searchParams.get("expiring") === "true",
   );
@@ -171,10 +179,28 @@ export function InventoryPage() {
     [statusFilter, categoryFilter, searchQuery],
   );
 
-  const filteredProducts = useMemo(
-    () => products.filter(matchesUserFilters),
-    [products, matchesUserFilters],
-  );
+  const filteredProducts = useMemo(() => {
+    const filtered = products.filter(matchesUserFilters);
+
+    if (sortBy === "expiring") {
+      return [...filtered].sort((a, b) => {
+        if (a.expires_at && b.expires_at) {
+          return a.expires_at.localeCompare(b.expires_at);
+        }
+        if (a.expires_at) return -1;
+        if (b.expires_at) return 1;
+        return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      });
+    }
+
+    if (sortBy === "name") {
+      return [...filtered].sort((a, b) =>
+        a.name.localeCompare(b.name, "es", { sensitivity: "base" }),
+      );
+    }
+
+    return filtered;
+  }, [products, matchesUserFilters, sortBy]);
 
   // Secciones separadas para la vista de vencimientos: Ya vencidos y Próximos a vencer
   const expiredSectionProducts = useMemo(() => {
@@ -275,8 +301,18 @@ export function InventoryPage() {
       </header>
 
       {isLoading ? (
-        <div className="lux-state-card" role="status" aria-live="polite">
-          <p className="lux-feature-desc">Cargando tu neceser...</p>
+        <div className="lux-product-list" role="status" aria-label="Cargando tu neceser">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="lux-skeleton-card" aria-hidden="true">
+              <div className="lux-skeleton lux-skeleton--thumb" />
+              <div className="lux-skeleton-lines">
+                <div className="lux-skeleton lux-skeleton--eyebrow" />
+                <div className="lux-skeleton lux-skeleton--title" />
+                <div className="lux-skeleton lux-skeleton--meta" />
+                <div className="lux-skeleton lux-skeleton--pill" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : errorMessage ? (
         <div className="lux-state-card" role="alert">
@@ -442,14 +478,62 @@ export function InventoryPage() {
             </div>
           </div>
 
+          {!onlyAttention && (
+            <div className="lux-sort-row">
+              <span className="lux-sort-count">
+                {filteredProducts.length === products.length
+                  ? totalLabel
+                  : `${filteredProducts.length} de ${products.length}`}
+              </span>
+              <label className="lux-sort-control">
+                <span className="lux-sort-label">Ordenar:</span>
+                <span className="lux-sort-select-wrap">
+                  <select
+                    aria-label="Ordenar productos"
+                    className="lux-sort-select"
+                    value={sortBy}
+                    onChange={(event) => setSortBy(event.target.value as SortOption)}
+                  >
+                    {SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <img
+                    src="/icon-chevron-down.svg"
+                    alt=""
+                    width={14}
+                    height={14}
+                    className="lux-select-chevron"
+                    aria-hidden="true"
+                  />
+                </span>
+              </label>
+            </div>
+          )}
+
           {onlyAttention ? (
             upcomingError ? (
               <div className="lux-state-card" role="alert">
                 <p className="lux-alert-error">{upcomingError}</p>
               </div>
             ) : isLoadingUpcoming ? (
-              <div className="lux-state-card" role="status">
-                <p className="lux-feature-desc">Consultando próximos vencimientos...</p>
+              <div
+                className="lux-product-list"
+                role="status"
+                aria-label="Consultando próximos vencimientos"
+              >
+                {[0, 1].map((index) => (
+                  <div key={index} className="lux-skeleton-card" aria-hidden="true">
+                    <div className="lux-skeleton lux-skeleton--thumb" />
+                    <div className="lux-skeleton-lines">
+                      <div className="lux-skeleton lux-skeleton--eyebrow" />
+                      <div className="lux-skeleton lux-skeleton--title" />
+                      <div className="lux-skeleton lux-skeleton--pill" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : expiredSectionProducts.length === 0 && upcomingSectionProducts.length === 0 ? (
               <div className="lux-state-card">
