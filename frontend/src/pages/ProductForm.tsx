@@ -571,7 +571,8 @@ export function ProductFormPage() {
                       src={
                         calculatedExpiry.state === "expired"
                           ? "/icon-expired.svg"
-                          : calculatedExpiry.state === "soon"
+                          : calculatedExpiry.state === "urgent" ||
+                              calculatedExpiry.state === "soon"
                             ? "/icon-warn.svg"
                             : "/icon-valid.svg"
                       }

@@ -1,13 +1,13 @@
 # Lux
 
-PWA mobile-first para gestionar inventario de maquillaje personal, looks guardados y, en una etapa futura, un chatbot con IA.
+PWA mobile-first para gestionar tu neceser de maquillaje personal (inventario de productos, fotos, fechas PAO y alertas de vencimiento), con looks guardados y reconocimiento con ML/IA planificados para etapas futuras.
 
 ## Arquitectura del monorepo
 
 ```text
 .
 ├── backend/            # API REST en Python 3.12 (FastAPI + SQLAlchemy 2.0 + Alembic)
-├── frontend/           # PWA en React + Vite + TypeScript
+├── frontend/           # PWA en React + Vite + TypeScript (diseño Cristal Plateado)
 ├── docker-compose.yml  # PostgreSQL + Backend
 ├── Makefile            # Comandos comunes de desarrollo
 ├── AGENTS.md           # Guía de arquitectura y convenciones del proyecto
@@ -72,7 +72,16 @@ cd frontend && npm run dev
 Esto levantará:
 - **PostgreSQL** en `localhost:5433`
 - **Backend API** en `http://localhost:8000` (healthcheck en `GET /health` y Swagger en `http://localhost:8000/docs`)
-- **Frontend PWA** en `http://localhost:5173`
+- **Frontend PWA** en `http://localhost:5173` (con proxy en Vite para `/api`, `/health` y `/uploads`)
+
+Para probar desde el celular en la misma red Wi-Fi:
+
+```bash
+cd frontend
+npx vite --host
+```
+
+y abrí en el navegador del celular la URL `Network` que muestra Vite (por ejemplo `http://192.168.x.x:5173`).
 
 ### 4. Ejecutar migraciones (Alembic)
 
@@ -89,6 +98,15 @@ Para revertir la última migración:
 ```bash
 make migrate-down
 ```
+
+## Pantallas implementadas (frontend)
+
+- **Bienvenida (`/login`):** pantalla de presentación e instalación PWA con el isotipo animado de Lux.
+- **Acceso (`/login`):** inicio de sesión y registro con validaciones en español, mostrar/ocultar contraseña y manejo de errores (`401`/`409`/`422`).
+- **Mi Neceser (`/inventory`):** listado mobile-first de productos, estado vacío, banner de atención de vencimientos, buscador por nombre/marca/tono, filtros por estado y categoría, y botón flotante `+`.
+- **Detalle de Producto (`/products/:id`):** foto principal con botón **Cambiar foto**, chips de estado/vencimiento, bloque **Ciclo de vida y PAO**, notas personales y borrado con confirmación.
+- **Alta y Edición (`/products/new` y `/products/:id/edit`):** dropzone de foto con preview local, selector de estado sincronizado con fecha de apertura, chips rápidos de PAO (`6M`/`12M`/`18M`/`24M` + personalizado) y vista previa en vivo del vencimiento.
+- **Perfil (`/profile`):** datos de la cuenta (`/api/v1/auth/me`), resumen del neceser (total, en uso y por vencer), acceso a próximos vencimientos y cierre de sesión.
 
 ## Endpoints disponibles (backend)
 
@@ -116,10 +134,14 @@ Todos los endpoints de productos requieren autenticación vía `Authorization: B
 Los tests del backend corren de forma aislada contra SQLite en memoria (`sqlite:///:memory:` por defecto, configurable con `TEST_DATABASE_URL`) y un directorio temporal para uploads: **no tocan la base de desarrollo ni requieren Docker levantado**.
 
 ```bash
-# Desde backend/
+# Backend (desde backend/)
 uv run pytest -v
 uv run ruff check .
 uv run ruff format --check .
+
+# Frontend (desde frontend/)
+npm run lint
+npm run build
 ```
 
 ## Otros comandos útiles (`Makefile`)

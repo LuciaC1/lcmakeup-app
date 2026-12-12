@@ -42,7 +42,8 @@ export const CATEGORY_FILTER_ORDER: ProductCategory[] = [
 export const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
 
-export type ExpirationState = "expired" | "soon" | "valid" | "none";
+// Diferencia vencido (<0d), urgente (0..15d), próximo (16..30d) y vigente (>30d)
+export type ExpirationState = "expired" | "urgent" | "soon" | "valid" | "none";
 
 export function validatePhotoFile(file: File): string | null {
   if (!ALLOWED_PHOTO_TYPES.has(file.type)) {
@@ -112,33 +113,68 @@ export function addMonthsToIsoDate(isoDate: string, months: number): string | nu
   return `${targetYear}-${mm}-${dd}`;
 }
 
-export function getExpirationState(expiresAt: string | null): ExpirationState {
+// Calcula diferencia exacta en días calendario locales sin desfasajes por UTC ni horario de verano
+export function getDaysUntilExpiration(expiresAt: string | null): number | null {
   if (!expiresAt) {
-    return "none";
+    return null;
   }
   const expDate = parseIsoDateLocal(expiresAt);
   if (!expDate) {
+    return null;
+  }
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const expUtc = Date.UTC(expDate.getFullYear(), expDate.getMonth(), expDate.getDate());
+  return Math.round((expUtc - todayUtc) / 86_400_000);
+}
+
+export function getExpirationState(expiresAt: string | null): ExpirationState {
+  const days = getDaysUntilExpiration(expiresAt);
+  if (days === null) {
     return "none";
   }
-
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const in30Days = new Date(today);
-  in30Days.setDate(in30Days.getDate() + 30);
-
-  if (expDate < today) {
+  if (days < 0) {
     return "expired";
   }
-  if (expDate <= in30Days) {
+  if (days <= 15) {
+    return "urgent";
+  }
+  if (days <= 30) {
     return "soon";
   }
   return "valid";
+}
+
+export function getExpirationCountdownLabel(
+  expiresAt: string | null,
+  options?: { showExtendedDays?: boolean },
+): string {
+  const days = getDaysUntilExpiration(expiresAt);
+  if (days === null) {
+    return "";
+  }
+  if (days < 0) {
+    const absDays = Math.abs(days);
+    return absDays === 1 ? "Venció ayer" : `Venció hace ${absDays} días`;
+  }
+  if (days === 0) {
+    return "Vence hoy";
+  }
+  if (days === 1) {
+    return "Vence mañana";
+  }
+  if (days <= 30 || (options?.showExtendedDays && days <= 60)) {
+    return `Vence en ${days} días`;
+  }
+  return "Vigente";
 }
 
 export function getExpirationLabel(state: ExpirationState): string {
   switch (state) {
     case "expired":
       return "Vencido";
+    case "urgent":
+      return "Urgente";
     case "soon":
       return "Vence pronto";
     case "valid":
@@ -150,16 +186,27 @@ export function getExpirationLabel(state: ExpirationState): string {
 
 interface ExpirationBadgeProps {
   product: Pick<Product, "expires_at" | "status" | "pao_months">;
+  showExtendedDays?: boolean;
 }
 
-export function ExpirationBadge({ product }: ExpirationBadgeProps) {
+export function ExpirationBadge({ product, showExtendedDays = false }: ExpirationBadgeProps) {
   const state = getExpirationState(product.expires_at);
+  const countdown = getExpirationCountdownLabel(product.expires_at, { showExtendedDays });
 
   if (state === "expired") {
     return (
       <span className="lux-badge lux-badge--expired">
         <img src="/icon-expired.svg" alt="" width={13} height={13} aria-hidden="true" />
-        <span>Vencido</span>
+        <span>{countdown || "Vencido"}</span>
+      </span>
+    );
+  }
+
+  if (state === "urgent") {
+    return (
+      <span className="lux-badge lux-badge--urgent">
+        <img src="/icon-warn.svg" alt="" width={13} height={13} aria-hidden="true" />
+        <span>{countdown || "Vence pronto"}</span>
       </span>
     );
   }
@@ -168,7 +215,7 @@ export function ExpirationBadge({ product }: ExpirationBadgeProps) {
     return (
       <span className="lux-badge lux-badge--warn">
         <img src="/icon-warn.svg" alt="" width={13} height={13} aria-hidden="true" />
-        <span>Vence pronto</span>
+        <span>{countdown || "Vence pronto"}</span>
       </span>
     );
   }
@@ -177,7 +224,7 @@ export function ExpirationBadge({ product }: ExpirationBadgeProps) {
     return (
       <span className="lux-badge lux-badge--valid">
         <img src="/icon-valid.svg" alt="" width={13} height={13} aria-hidden="true" />
-        <span>Vigente</span>
+        <span>{countdown || "Vigente"}</span>
       </span>
     );
   }
